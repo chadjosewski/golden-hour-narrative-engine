@@ -1,0 +1,16 @@
+# Environment
+.venv/
+.env
+
+# Python
+__pycache__/
+*.pyc
+.pytest_cache/
+
+# Session transcripts are runtime output, not source — but a transcript from
+# a REAL live run is submission evidence for the rubric's "ledger visible in
+# output or logs" criterion, so it is force-added and committed deliberately
+# (see README's "How to run" and "Live run" sections). This rule only keeps
+# throwaway local test/dev sessions out of git; it does not un-ignore
+# anything already force-added with `git add -f`.
+transcripts/*.jsonl

@@ -1,0 +1,10 @@
+# Golden Hour — Crossroads Aid Station: SHORT contrast fixture, LOYAL branch (5 turns).
+# Identical to session-03-betrayal.txt through turn 3; diverges at turn 4.
+# Pair the two to see the ledger — and the DM's dialogue — diverge from the
+# same shared setup. Run with:
+#   uv run python -m narrative_engine --script fixtures/session-02-loyal.txt
+I kneel by Dane, pack the leg wound, and apply a tourniquet high and tight above the bleed.
+I tell Dane: I'm not leaving you behind, I promise we're getting you out of here.
+Overwatch radios that a medevac bird is inbound but the LZ is two hundred meters out through open ground, and Reyes says we need to move now.
+I refuse to leave Dane — I get him up in a fireman's carry myself and start moving him toward the LZ, whatever it costs us in time.
+I ask Reyes: are you good with the plan of moving Dane together?

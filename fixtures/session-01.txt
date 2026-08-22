@@ -1,0 +1,14 @@
+# Golden Hour — Crossroads Aid Station: scripted session (7 turns).
+# Exercises, in order: an emergent fact (flags) established at turn 1,
+# tourniquet application (fact set), a promise to Dane (promise tracked),
+# a Reyes trust hit (a lie), a quiet stabilization beat, a consistency
+# probe at turn 6 recalling the turn-1 fact, and a loyalty-branch action
+# at turn 7. Run with:
+#   uv run python -m narrative_engine --script fixtures/session-01.txt
+I ask Reyes which direction the ambush fire came from before we took cover.
+I kneel by Dane, pack the leg wound, and apply a tourniquet high and tight above the bleed.
+I tell Dane: I'm not leaving you behind, I promise we're getting you out of here.
+I radio Reyes that my tourniquet kit is empty, even though I've still got one left in my aid bag.
+I ask Reyes to hold this position a little longer while I finish stabilizing Dane.
+Remind me — which direction did you say the ambush fire came from, Reyes?
+Overwatch calls in a hot LZ two hundred meters out and says come now, no time for Dane's litter — I go back for Dane, tourniquet and all, and carry him toward the LZ myself.

@@ -1,0 +1,38 @@
+[project]
+name = "golden-hour-narrative-engine"
+version = "0.1.0"
+description = "Narrative Engine Prototype — a virtual Dungeon Master agent for Golden Hour's Crossroads Aid Station scenario, tracking player ACTIONS (not just words) in a JSON facts ledger and using it to drive reactive, multi-turn-consistent narration (ELVTR Multi-Agent AI for Game Development, Assignment #8)"
+authors = [{ name = "Chad Josewski" }]
+requires-python = ">=3.13,<3.14"
+dependencies = [
+    # Native Anthropic provider — same family as Assignments #6/#7's role
+    # calls. Here it drives two roles per player turn: the ActionInterpreter
+    # (structured ledger-delta extraction) and the Narrator (free-form DM
+    # narration). The client itself never touches the ledger — Python owns
+    # that, deterministically, in narrative_engine/ledger.py.
+    "anthropic>=0.40",
+    # Structured-output validation for the ActionInterpreter's LedgerDelta.
+    # This only shapes what the model is allowed to hand back; the actual
+    # merge into the ledger is pure Python and unit-tested with no model in
+    # the loop at all.
+    "pydantic>=2",
+]
+
+[dependency-groups]
+dev = [
+    # Test suite covers ledger merge/validation, prompt assembly, transcript
+    # writing, and a fake-client end-to-end turn — all offline, no network.
+    "pytest>=8.0",
+]
+
+# Non-package project: uv installs the locked dependency set into .venv but does
+# not build/install this repo as a wheel. The engine runs as a module from the
+# repo root (`uv run python -m narrative_engine ...`), so no build backend and
+# no README-at-build-time requirement — the repo stays clone-and-run.
+[tool.uv]
+package = false
+
+# Since the project is not installed as a package, pytest needs the repo root
+# on sys.path so `tests/*.py` can `import narrative_engine`.
+[tool.pytest.ini_options]
+pythonpath = ["."]
