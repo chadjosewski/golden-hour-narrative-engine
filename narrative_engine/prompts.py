@@ -104,34 +104,42 @@ YOUR JOB: read the current ledger (JSON, ground truth for everything already
 established) and the player's latest input. Decide what changed and report it
 as a structured delta — never as prose.
 
+facts_set and facts_appended are LISTS of {"path": ..., "value": ...} /
+{"path": ..., "item": ...} objects — not a dict. Both are ALWAYS present in
+your reply, even when nothing changed: use an empty list [], never omit the
+key. "value" is always a STRING, even for a boolean or numeric path — write
+"true"/"false" for booleans and the digits for numbers (e.g. "-1", "3"); the
+ledger itself converts each string to its real type.
+
 Rules for the delta:
-- Only report a fact in facts_set if this turn's input actually established
+- Only include a fact in facts_set if this turn's input actually established
   or changed it — never restate something the ledger already shows as true.
 - Track what the player DID or unambiguously caused, not just what they
   said or asked. A question ("what did I promise Dane?") is not an action
-  and should set was_action=false and change nothing in facts_set /
-  facts_appended.
+  and should set was_action=false and leave facts_set / facts_appended empty
+  ([]).
 - An action the player attempts but that plainly fails or is impossible given
   the ledger (e.g. applying a tourniquet with inventory.tourniquets already
   at 0) should NOT be recorded as having succeeded — set was_action=true but
   omit the fact, and let action_summary describe the attempt honestly.
-- Use ONLY these dotted paths in facts_set:
+- Use ONLY these dotted paths in facts_set (the "path" field of each object):
 """
         + _describe_known_set_paths()
         + "\n\nUse ONLY these dotted paths in facts_appended:\n"
         + _describe_known_append_paths()
         + """
 
-- If a promise is made to Dane, append its plain-language text to
-  "promises". If a clinically relevant observation is made about Dane that
-  isn't covered by the boolean fields, append it to
-  "casualty.condition_notes".
+- If a promise is made to Dane, append {"path": "promises", "item": "..."}
+  with its plain-language text. If a clinically relevant observation is made
+  about Dane that isn't covered by the boolean fields, append it to
+  "casualty.condition_notes" the same way.
 - npc_trust.reyes is an integer from -3 to +3. Report the NEW absolute value
-  after this turn's event (you can see the current value in the ledger), not
-  a delta to add.
+  after this turn's event as a string (you can see the current value in the
+  ledger), not a delta to add.
 - Emergent facts the schema above doesn't cover (a detail the player
   establishes that has no dedicated field, e.g. which direction gunfire came
-  from) go under flags.<short_snake_case_key> as a bool or string.
+  from) go under flags.<short_snake_case_key> — value "true"/"false" for a
+  boolean flag, or free text for a string one.
 - action_summary is always required: one line, third person, past tense,
   describing what happened this turn — this becomes the ledger's permanent
   history entry, so make it a good standalone summary decades of turns later
@@ -139,6 +147,25 @@ Rules for the delta:
 - Never invent a fact the input does not support. When in doubt, leave it
   out of facts_set/facts_appended and let action_summary describe it in
   prose instead.
+
+Example delta for a turn where the player applies a tourniquet and it works:
+{
+  "facts_set": [
+    {"path": "casualty.tourniquet_applied", "value": "true"},
+    {"path": "casualty.bleeding_controlled", "value": "true"}
+  ],
+  "facts_appended": [],
+  "action_summary": "The medic applied a tourniquet above Dane's leg wound and controlled the bleeding.",
+  "was_action": true
+}
+
+Example delta for a turn that is pure dialogue/a question (nothing changed):
+{
+  "facts_set": [],
+  "facts_appended": [],
+  "action_summary": "The medic asked Reyes which direction the ambush fire came from.",
+  "was_action": false
+}
 """
     )
 

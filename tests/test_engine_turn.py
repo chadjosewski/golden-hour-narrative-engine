@@ -15,7 +15,11 @@ def test_run_turn_merges_delta_before_narrating():
     def fake_interpret(current_ledger, player_input):
         assert current_ledger is ledger
         return LedgerDelta(
-            facts_set={"casualty.tourniquet_applied": True, "casualty.bleeding_controlled": True},
+            facts_set=[
+                {"path": "casualty.tourniquet_applied", "value": "true"},
+                {"path": "casualty.bleeding_controlled", "value": "true"},
+            ],
+            facts_appended=[],
             action_summary="Applied a tourniquet.",
             was_action=True,
         )
@@ -48,7 +52,7 @@ def test_run_turn_passes_transcript_window_through_to_narrator():
     received = {}
 
     def fake_interpret(current_ledger, player_input):
-        return LedgerDelta(action_summary="Asked a question.", was_action=False)
+        return LedgerDelta(facts_set=[], facts_appended=[], action_summary="Asked a question.", was_action=False)
 
     def fake_narrate(post_merge_ledger, window, player_input):
         received["window"] = window
@@ -70,7 +74,8 @@ def test_run_turn_surfaces_rejected_facts():
 
     def fake_interpret(current_ledger, player_input):
         return LedgerDelta(
-            facts_set={"player.gold": 5},
+            facts_set=[{"path": "player.gold", "value": "5"}],
+            facts_appended=[],
             action_summary="Did something odd.",
             was_action=True,
         )

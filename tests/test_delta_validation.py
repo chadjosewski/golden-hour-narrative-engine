@@ -10,12 +10,36 @@ from narrative_engine.ledger import merge_delta, new_ledger
 from narrative_engine.schema import LedgerDelta
 
 
+def _stringify(value) -> str:
+    """Wire-format a Python literal the way the live interpreter would.
+
+    Test bodies below still write the old, readable shorthand
+    (facts_set={"casualty.tourniquet_applied": True}); this converts it to
+    the real wire shape (a list of {"path", "value"} objects with a STRING
+    value) so every existing test assertion keeps testing the same thing
+    after schema.py moved from an open dict to a closed list.
+    """
+    if isinstance(value, bool):
+        return "true" if value else "false"
+    return str(value)
+
+
 def _delta(**kwargs) -> LedgerDelta:
-    kwargs.setdefault("facts_set", {})
-    kwargs.setdefault("facts_appended", {})
+    facts_set_shorthand = kwargs.pop("facts_set", {})
+    facts_appended_shorthand = kwargs.pop("facts_appended", {})
     kwargs.setdefault("action_summary", "turn")
     kwargs.setdefault("was_action", True)
-    return LedgerDelta(**kwargs)
+    return LedgerDelta(
+        facts_set=[
+            {"path": path, "value": _stringify(value)}
+            for path, value in facts_set_shorthand.items()
+        ],
+        facts_appended=[
+            {"path": path, "item": item}
+            for path, item in facts_appended_shorthand.items()
+        ],
+        **kwargs,
+    )
 
 
 def test_unknown_top_level_key_is_rejected_not_applied():

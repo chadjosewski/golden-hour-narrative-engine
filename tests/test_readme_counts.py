@@ -7,11 +7,13 @@ against the fixture file's ACTUAL player-turn count, so a fixture edit that
 changes turn count without updating the README fails the build instead of
 shipping a silently wrong claim.
 
-Two more hand-typed numbers in the README describe code constants rather
-than fixture data (the npc_trust clamp range and the transcript window
-size fed into the Narrator prompt) — those are guarded below the same way,
-against the actual constants in ledger.py / prompts.py, rather than removed,
-since they are real documented parts of the ledger contract. The one count
+A few more hand-typed numbers in the README describe code constants
+rather than fixture data (the npc_trust clamp range, the transcript
+window size fed into the Narrator prompt, and the ActionInterpreter's
+max_tokens budget cited in "A moment that surprised us") — those are
+guarded below the same way, against the actual constants in ledger.py /
+prompts.py / client.py, rather than removed, since they are real
+documented facts, not incidental prose. The one count
 that WAS removed instead of guarded is the offline test count in the "A
 moment that surprised us" section — a raw pytest count has no single source
 of truth this file can cheaply import without executing the suite from
@@ -24,6 +26,7 @@ from __future__ import annotations
 import re
 from pathlib import Path
 
+from narrative_engine.client import MAX_TOKENS_DELTA
 from narrative_engine.ledger import NPC_TRUST_MAX, NPC_TRUST_MIN
 from narrative_engine.prompts import TRANSCRIPT_WINDOW_SIZE
 from narrative_engine.scripts import read_script_lines
@@ -82,4 +85,17 @@ def test_readme_transcript_window_matches_the_prompts_constant():
     assert window_prose in readme_text, (
         f"README should state '{window_prose}' to match "
         "prompts.TRANSCRIPT_WINDOW_SIZE — update the README or the constant."
+    )
+
+
+def test_readme_max_tokens_delta_matches_the_client_constant():
+    # Whitespace-normalized (single spaces) so a hard line-wrap in the
+    # README's prose can't defeat a plain substring check the way it would
+    # if the claim happened to wrap across a markdown source line.
+    readme_text = " ".join(README_PATH.read_text(encoding="utf-8").split())
+    claim = f"MAX_TOKENS_DELTA` budget ({MAX_TOKENS_DELTA})"
+    assert claim in readme_text, (
+        f"README should cite the ActionInterpreter's max_tokens budget as "
+        f"{MAX_TOKENS_DELTA} to match client.MAX_TOKENS_DELTA — update the "
+        "README or the constant."
     )

@@ -151,8 +151,13 @@ def _apply_set(ledger: Ledger, path: str, raw_value: Any, rejected: list[str]) -
         if isinstance(raw_value, (list, dict)):
             rejected.append(f"{path}: flags may only hold bool or str values")
             return
-        # Flags are intentionally loose (any scalar), but normalize to
-        # bool/str/int/float so the ledger stays trivially JSON-serializable.
+        # FactWrite.value always arrives as a plain string (the wire schema
+        # has no bool type — see schema.py). Flags are documented as
+        # bool|str, so recognize the canonical boolean spellings and store a
+        # real Python bool; anything else stays a free-text string.
+        if isinstance(raw_value, str) and raw_value.strip().lower() in ("true", "false"):
+            ledger["flags"][key] = raw_value.strip().lower() == "true"
+            return
         ledger["flags"][key] = raw_value
         return
 
@@ -225,16 +230,16 @@ def merge_delta(ledger: Ledger, delta: LedgerDelta) -> tuple[Ledger, list[str]]:
     rejected: list[str] = []
 
     if delta.was_action:
-        for path, raw_value in delta.facts_set.items():
-            _apply_set(new_ledger, path, raw_value, rejected)
+        for fact in delta.facts_set:
+            _apply_set(new_ledger, fact.path, fact.value, rejected)
 
-        for path, raw_value in delta.facts_appended.items():
-            _apply_append(new_ledger, path, raw_value, rejected)
+        for fact in delta.facts_appended:
+            _apply_append(new_ledger, fact.path, fact.item, rejected)
     else:
-        for path in delta.facts_set:
-            rejected.append(f"{path}: ignored — was_action is False")
-        for path in delta.facts_appended:
-            rejected.append(f"{path}: ignored — was_action is False")
+        for fact in delta.facts_set:
+            rejected.append(f"{fact.path}: ignored — was_action is False")
+        for fact in delta.facts_appended:
+            rejected.append(f"{fact.path}: ignored — was_action is False")
 
     summary = (delta.action_summary or "").strip() or "(no action recorded)"
     new_ledger["history"].append(summary)

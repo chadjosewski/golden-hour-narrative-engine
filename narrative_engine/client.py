@@ -31,8 +31,16 @@ if TYPE_CHECKING:
 # model and are never sent either.
 DEFAULT_MODEL = "claude-opus-5"
 
-MAX_TOKENS_DELTA = 1000
-MAX_TOKENS_NARRATION = 2000
+# Raised from 1000/2000 after the first live run's diagnostic finding: on
+# claude-opus-5, adaptive thinking is on by default and its tokens count
+# INSIDE max_tokens. A lowballed max_tokens starves the actual answer after
+# thinking — on the ActionInterpreter this showed up as `facts_set`/
+# `facts_appended` coming back empty and `action_summary` degrading to
+# placeholder text on the hardest turns (see transcripts/archive-first-run-
+# starved/). 8000 gives thinking room without starving the structured
+# output or the narration.
+MAX_TOKENS_DELTA = 8000
+MAX_TOKENS_NARRATION = 8000
 
 
 class ModelCallError(RuntimeError):
@@ -72,6 +80,15 @@ class ActionInterpreter:
     deprecated fashion, by ``messages.create``; the helper's
     ``output_format=<PydanticModel>`` argument is the current, supported
     form).
+
+    Does NOT pass ``output_config={"effort": ...}``. Cycle 1's probe tried
+    ``effort: "low"`` on the theory that thinking was starving the token
+    budget; the captured usage/stop_reason evidence disproved that (every
+    interpreter call returned ``stop_reason: "end_turn"`` well under the
+    token cap, so nothing was cut off) and, worse, degraded
+    ``action_summary`` quality (default effort's summaries were
+    consistently real sentences; low-effort's included a bare "x"). The
+    actual defect was the request schema itself — see schema.py.
     """
 
     def __init__(self, *, model: str | None = None) -> None:
@@ -80,6 +97,11 @@ class ActionInterpreter:
         self._anthropic = anthropic
         self.model = resolve_model(model)
         self._client = anthropic.Anthropic()
+        # Cheap forensic evidence for the transcript: output_tokens and
+        # stop_reason from the most recent call. This is exactly the pair
+        # that would have caught the starved-delta defect on turn 1 instead
+        # of only becoming visible after reading three full transcripts.
+        self.last_usage: dict[str, object] | None = None
 
     def interpret(self, ledger: Ledger, player_input: str) -> LedgerDelta:
         try:
@@ -97,6 +119,11 @@ class ActionInterpreter:
             )
         except Exception as exc:  # noqa: BLE001 — narrowed to SDK types below
             _handle_call_errors(self._anthropic, exc, role="ActionInterpreter")
+
+        self.last_usage = {
+            "output_tokens": getattr(getattr(response, "usage", None), "output_tokens", None),
+            "stop_reason": getattr(response, "stop_reason", None),
+        }
 
         parsed = response.parsed_output
         if parsed is None:
@@ -116,6 +143,8 @@ class Narrator:
         self._anthropic = anthropic
         self.model = resolve_model(model)
         self._client = anthropic.Anthropic()
+        # Same forensic pair as ActionInterpreter.last_usage — see there.
+        self.last_usage: dict[str, object] | None = None
 
     def narrate(
         self, ledger: Ledger, window: "list[TurnResult]", player_input: str
@@ -134,6 +163,11 @@ class Narrator:
             )
         except Exception as exc:  # noqa: BLE001 — narrowed to SDK types below
             _handle_call_errors(self._anthropic, exc, role="Narrator")
+
+        self.last_usage = {
+            "output_tokens": getattr(getattr(response, "usage", None), "output_tokens", None),
+            "stop_reason": getattr(response, "stop_reason", None),
+        }
 
         parts = [
             block.text

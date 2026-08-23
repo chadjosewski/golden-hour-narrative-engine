@@ -155,6 +155,14 @@ def run_session(
                 "ledger_after": result.ledger_after,
                 "narration": result.narration,
                 "rejected_facts": result.rejected,
+                # Cheap forensic evidence (output_tokens, stop_reason) from
+                # each of this turn's two calls. `getattr(..., "last_usage",
+                # None)` so an injected fake interpreter/narrator (tests)
+                # that has no such attribute doesn't break the write.
+                "usage": {
+                    "interpreter": getattr(interpreter, "last_usage", None),
+                    "narrator": getattr(narrator, "last_usage", None),
+                },
             },
         )
 

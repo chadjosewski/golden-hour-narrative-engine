@@ -42,17 +42,23 @@ class FakeNarrator:
 def test_end_to_end_turn_loop_writes_transcript_and_advances_ledger(tmp_path: Path):
     deltas = [
         LedgerDelta(
-            facts_set={"casualty.tourniquet_applied": True, "casualty.bleeding_controlled": True},
+            facts_set=[
+                {"path": "casualty.tourniquet_applied", "value": "true"},
+                {"path": "casualty.bleeding_controlled", "value": "true"},
+            ],
+            facts_appended=[],
             action_summary="Applied a tourniquet.",
             was_action=True,
         ),
         LedgerDelta(
-            facts_appended={"promises": "Not leaving you behind."},
+            facts_set=[],
+            facts_appended=[{"path": "promises", "item": "Not leaving you behind."}],
             action_summary="Promised Dane he'd make it out.",
             was_action=True,
         ),
         LedgerDelta(
-            facts_set={"npc_trust.reyes": -1},
+            facts_set=[{"path": "npc_trust.reyes", "value": "-1"}],
+            facts_appended=[],
             action_summary="Lied to Reyes about the tourniquet count.",
             was_action=True,
         ),

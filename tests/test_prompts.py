@@ -41,7 +41,7 @@ def test_narrator_system_prompt_states_ledger_is_ground_truth():
 def test_narrator_user_prompt_contains_full_ledger_window_and_input():
     ledger = new_ledger()
     ledger["npc_trust"]["reyes"] = -2
-    delta = LedgerDelta(action_summary="Lied to Reyes.", was_action=True)
+    delta = LedgerDelta(facts_set=[], facts_appended=[], action_summary="Lied to Reyes.", was_action=True)
     window = [
         TurnResult(
             turn=1,
@@ -65,7 +65,7 @@ def test_narrator_user_prompt_windows_to_last_eight_turns():
         TurnResult(
             turn=n,
             player_input=f"input {n}",
-            delta=LedgerDelta(action_summary=f"summary {n}", was_action=False),
+            delta=LedgerDelta(facts_set=[], facts_appended=[], action_summary=f"summary {n}", was_action=False),
             rejected=[],
             ledger_after=ledger,
             narration=f"narration {n}",
