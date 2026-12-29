@@ -11,9 +11,9 @@ conversation alone, so the DM stays consistent and reactive across a session
 instead of drifting or contradicting itself.
 
 Built for **ELVTR "Multi-Agent AI for Game Development", Assignment #8**.
-Sibling repos: [`golden-hour-agent-crew`](https://github.com/cjosewski/golden-hour-agent-crew) (A#3),
-[`golden-hour-ger-pipeline`](https://github.com/cjosewski/golden-hour-ger-pipeline) (A#6),
-[`golden-hour-style-agent`](https://github.com/cjosewski/golden-hour-style-agent) (A#7).
+Sibling repos: [`golden-hour-agent-crew`](https://github.com/chadjosewski/golden-hour-agent-crew) (A#3),
+[`golden-hour-ger-pipeline`](https://github.com/chadjosewski/golden-hour-ger-pipeline) (A#6),
+[`golden-hour-style-agent`](https://github.com/chadjosewski/golden-hour-style-agent) (A#7).
 
 ## Architecture
 
