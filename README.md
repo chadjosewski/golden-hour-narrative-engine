@@ -15,6 +15,13 @@ Sibling repos: [`golden-hour-agent-crew`](https://github.com/chadjosewski/golden
 [`golden-hour-ger-pipeline`](https://github.com/chadjosewski/golden-hour-ger-pipeline) (A#6),
 [`golden-hour-style-agent`](https://github.com/chadjosewski/golden-hour-style-agent) (A#7).
 
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/charts/narrative-dark.svg">
+  <img alt="Line chart of Reyes's trust over five turns in two sessions: both at 0 through turn 3, then the loyal session rises to +1 and the betrayal session falls to -2." src="docs/charts/narrative-light.svg" width="800">
+</picture>
+
+*From the two committed transcripts for [`fixtures/session-02-loyal.txt`](fixtures/session-02-loyal.txt) and [`fixtures/session-03-betrayal.txt`](fixtures/session-03-betrayal.txt): the same inputs through turn 3, one different choice at turn 4.*
+
 ## Architecture
 
 Two Claude calls per player turn, with the ledger merge as plain,
